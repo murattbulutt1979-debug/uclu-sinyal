@@ -13,6 +13,8 @@ class Ayarlar:
     # Oran tazeliği
     bet365_max_yas_dk: int = 120
     polymarket_max_yas_dk: int = 30
+    # Bahisçi kâr payı temizleme: "shin" veya "oransal"
+    bet365_vig_yontemi: str = "shin"
 
     # Üçlü sinyal sınıflandırması (doğal logaritma tabanlı JS)
     js_uyum_esigi: float = 0.02

@@ -132,6 +132,72 @@ def marjdan_arindirilmis(ondalik_oranlar: Sequence[float] | Mapping[str, float])
     return [x / toplam for x in ham]
 
 
+def shin_marjdan_arindirilmis(
+    ondalik_oranlar: Sequence[float] | Mapping[str, float],
+    *,
+    tol: float = 1e-12,
+    max_iter: int = 200,
+) -> list[float]:
+    """Shin (1992) yöntemiyle bahisçi kâr payını temizler.
+
+    Bahisçi oranlarının içindeki kâr payı sonuçlara eşit dağılmaz; favori
+    dışı sonuçlara daha çok yüklenir. Shin yöntemi, "içeriden bilen"
+    oyuncu oranını (z) çözerek gerçek olasılıkları tahmin eder. Oranların
+    toplamı 1 veya daha azsa (kâr payı yoksa) oransal yönteme düşer.
+    """
+    oranlar = list(ondalik_oranlar.values()) if isinstance(ondalik_oranlar, Mapping) else list(ondalik_oranlar)
+    if not oranlar:
+        raise ValueError("Oran listesi boş olamaz")
+    ham: list[float] = []
+    for oran in oranlar:
+        o = _sonlu_sayi(oran, "ondalik_oran")
+        if o <= 1.0:
+            raise ValueError("Ondalık oran 1'den büyük olmalı")
+        ham.append(1.0 / o)
+    toplam_oran = sum(ham)
+    if toplam_oran <= 1.0 + tol:
+        return [x / toplam_oran for x in ham]
+
+    def olasiliklar(z: float) -> list[float]:
+        payda = 2.0 * (1.0 - z)
+        sonuc: list[float] = []
+        for p in ham:
+            ic = z * z + 4.0 * (1.0 - z) * (p * p / toplam_oran)
+            sonuc.append((math.sqrt(max(ic, 0.0)) - z) / payda)
+        return sonuc
+
+    # z=0'da toplam sqrt(overround) > 1; z büyüdükçe toplam azalır.
+    alt, ust = 0.0, 1.0 - 1e-9
+    if sum(olasiliklar(ust)) > 1.0:
+        return [x / toplam_oran for x in ham]
+    for _ in range(int(max_iter)):
+        orta = (alt + ust) / 2.0
+        if sum(olasiliklar(orta)) > 1.0:
+            alt = orta
+        else:
+            ust = orta
+        if ust - alt <= tol:
+            break
+    sonuc = olasiliklar((alt + ust) / 2.0)
+    return normalize_olasilik(sonuc)
+
+
+def kar_payi_temizle(
+    ondalik_oranlar: Sequence[float] | Mapping[str, float],
+    yontem: str = "oransal",
+) -> list[float]:
+    """Bahisçi oranlarından kâr payını temizleyip toplamı 1 yapar.
+
+    ``yontem``: ``"oransal"`` (1/oran değerlerini ölçekler) veya ``"shin"``.
+    """
+    ad = str(yontem).strip().lower()
+    if ad in ("oransal", "orantili", "proportional"):
+        return marjdan_arindirilmis(ondalik_oranlar)
+    if ad == "shin":
+        return shin_marjdan_arindirilmis(ondalik_oranlar)
+    raise ValueError(f"Bilinmeyen kâr payı temizleme yöntemi: {yontem}")
+
+
 def beklenen_deger_bahis(
     p: float,
     kazanma_kari_birim: float,

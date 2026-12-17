@@ -26,9 +26,10 @@ Gereksinimler: Python 3.12, numpy, scikit-learn, xgboost; test için pytest.
 | `config.py`, `tipler.py` | Ayar ve ortak sonuç tipi |
 | `matematik.py` | Normalize, no-vig, güvenli KL, Jensen-Shannon, EV, güven aralığı |
 | `pazar.py` | Pazar tanımları (MS 1X2, KG, AU 2.5, İY 1X2, çift şans) |
-| `ozellikler.py` | 18 özellikli vektör; eksik veride `VeriYetersiz` |
+| `xg.py` | Şut mesafesi ve açısından xG; gerçek şut listesinden takım xG/xGA ve gol etiketli eğitim |
+| `ozellikler.py` | 43 özellikli vektör; `shots` varsa xG alanlarını şuttan hesaplar; eksik veride `VeriYetersiz` |
 | `bagimsiz_motor.py` | Gerçek XGBoost, Random Forest, Lojistik Regresyon ve ensemble |
-| `bet365_motor.py` | Bet365 oran yorumu, no-vig olasılık; sağlayıcı yok |
+| `bet365_motor.py` | Bet365 oran yorumu, kâr payı temizlenmiş olasılık (varsayılan Shin); sağlayıcı yok |
 | `polymarket_motor.py` | Polymarket fiyat/hacim/likidite yorumu; sağlayıcı yok |
 | `ortak_model.py` | Aynı maç/pazar için ortak olasılık (toplam 1 kontrolü) |
 | `sapma.py` | KL/JS sapma ve tarihsel sapma |
@@ -45,6 +46,7 @@ Gereksinimler: Python 3.12, numpy, scikit-learn, xgboost; test için pytest.
 ## Karar kuralları (varsayılan)
 
 - `js_uyum_esigi=0.02`, `js_catisma_esigi=0.10`
+- `bet365_vig_yontemi="shin"` (kâr payı temizleme; `"oransal"` da seçilebilir)
 - `min_ev=0.02`
 - `kalibrasyon_min_ornek=100`, `kalibrasyon_max_ece=0.10`
 - `kelly_fraction=0.25`, `max_bet_amount=100`, `max_bet_fraction=0.02`
@@ -62,12 +64,20 @@ pytest -q uclu_sinyal/tests
 
 ## Testler
 
-- 75 test, 9 test dosyası: `test_matematik.py`, `test_motorlar.py`, `test_karar.py`, `test_kalibrasyon.py`, `test_dogrulama_kayit.py`, `test_kontrol_ekran.py`, `test_entegrasyon.py`.
+- 85 test, 8 test dosyası: `test_matematik.py`, `test_motorlar.py`, `test_karar.py`, `test_kalibrasyon.py`, `test_dogrulama_kayit.py`, `test_kontrol_ekran.py`, `test_entegrasyon.py`, `test_xg_kl.py`.
 - Testler sentetik girdi kullanır. Gerçek sağlayıcı bağlantısı yoktur.
 - `test_iphone_safari_uyumluluk_isaretleri` yalnızca statik HTML/CSS işaretlerini kontrol eder. Gerçek iPhone Safari testi yapılmadı.
+
+## Gerçek veri entegrasyonu (hazırlık)
+
+- Şut kaydı şeması: her şut için `takim` (`HOME`/`AWAY`) ve `xg` ya da `(mesafe_m, aci_derece)` ya da `(x_m, y_m)` alanları. `xg.py` şut açısını kale direklerine göre hesaplar; açı ve mesafe logistik xG modeline girer.
+- Varsayılan xG katsayıları gerçek şut verisiyle kalibre edilmemiştir. `XGModeli.egit` gol etiketli gerçek şutlarla katsayıları yeniden eğitir.
+- `ozellik_vektoru` kayıtta `shots` (veya `sutlar`) varsa eksik xG alanlarını bunlardan üretir. Değerler maç bazındadır; kayan ortalamayı veri hattı hesaplamalıdır.
+- KL/JS karşılaştırması üç sonucun tamamı üzerinden yapılır. Bet365 olasılıkları kâr payı temizlendikten sonra kullanılır (varsayılan Shin; `bet365_vig_yontemi` ile `oransal` seçilebilir). EV hesabı yine gerçek (marjlı) fiyatla yapılır.
 
 ## Sınırlamalar
 
 - Mevcut Oran888 projesi, Excel arşivleri ve ayarlar bu çalışma alanında olmadığı için eski özelliklerin korunduğu doğrulanamadı. Hiçbir mevcut dosya değiştirilmedi.
 - Gerçek Bet365 / Polymarket / Claude bağlantısı yoktur; sahte entegrasyon eklenmedi.
+- Gerçek şut verisi ve gerçek maç kayıtları yoktur; xG katsayıları gerçek veriyle doğrulanmadı.
 - `uclu_sinyal/ornek/ornek_karar_ekrani.html` sentetik örnektir, gerçek tahmin değildir.
