@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Any, Mapping
 
 from .config import VARSAYILAN_AYARLAR, Ayarlar
-from .matematik import bahis_marji, marjdan_arindirilmis
+from .matematik import bahis_marji, kar_payi_temizle
 from .pazar import olasilik_dogrula, pazar_outcome_listesi
 from .tipler import MotorSonucu
 
@@ -55,14 +55,15 @@ def _oran_sozlugu(ham: Any, market: str) -> dict[str, float] | None:
     return sonuc
 
 
-def _marj_ozeti(oranlar: dict[str, float] | None) -> dict[str, Any] | None:
+def _marj_ozeti(oranlar: dict[str, float] | None, yontem: str) -> dict[str, Any] | None:
     if oranlar is None:
         return None
-    olasilik = marjdan_arindirilmis(oranlar)
+    olasilik = kar_payi_temizle(oranlar, yontem=yontem)
     return {
         "odds": dict(oranlar),
         "marj": bahis_marji(oranlar),
         "no_vig": {o: p for o, p in zip(oranlar.keys(), olasilik)},
+        "no_vig_yontemi": str(yontem),
     }
 
 
@@ -143,7 +144,9 @@ def bet365_analiz(
         )
 
     # Güncel oranlardan olasılık her durumda hesaplanır; işlem uygunluğu ayrıdır.
-    no_vig_list = marjdan_arindirilmis(guncel)
+    # Kâr payı burada temizlenir; KL karşılaştırması temiz olasılıklarla yapılır.
+    yontem = str(cfg.bet365_vig_yontemi)
+    no_vig_list = kar_payi_temizle(guncel, yontem=yontem)
     probs = {o: p for o, p in zip(outcomes, no_vig_list)}
     olasilik_dogrula(pazar, probs)
 
@@ -176,9 +179,9 @@ def bet365_analiz(
         tazelik = "MAC_BASLADI"
         nedenler.append("MAC_BASLADI_GUNCEL_PREMATCH_DEGIL")
 
-    acilis_ozet = _marj_ozeti(acilis)
-    guncel_ozet = _marj_ozeti(guncel)
-    canli_ozet = _marj_ozeti(canli)
+    acilis_ozet = _marj_ozeti(acilis, yontem)
+    guncel_ozet = _marj_ozeti(guncel, yontem)
+    canli_ozet = _marj_ozeti(canli, yontem)
 
     hareket: dict[str, Any] = {}
     if acilis is not None and guncel_ozet is not None and acilis_ozet is not None:
@@ -220,6 +223,7 @@ def bet365_analiz(
             "canli_prematch_icin_kullanilmadi": canli is not None,
             "hareket": hareket,
             "veri_kaynagi": snapshot.get("source"),
+            "vig_yontemi": yontem,
             "kaynak_dogrulandi": dogrulandi_bayragi,
             "kaynak_referansi": snapshot.get("source_ref"),
             "guncelleme_zamani": guncelleme.isoformat() if guncelleme else None,

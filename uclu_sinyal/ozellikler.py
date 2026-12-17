@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from typing import Any, Mapping
 
+from .xg import XGVeriHatasi, xg_ozellikleri
+
 ZORUNLU_ALANLAR: tuple[str, ...] = (
     "home_elo",
     "away_elo",
@@ -41,6 +43,13 @@ OPSIYONEL_ALANLAR: tuple[str, ...] = (
     "away_availability",
     "home_injuries",
     "away_injuries",
+)
+
+XG_ALANLARI: tuple[str, ...] = (
+    "home_xg_avg",
+    "home_xga_avg",
+    "away_xg_avg",
+    "away_xga_avg",
 )
 
 # Çıktı vektörünün sabit sırası.
@@ -119,10 +128,27 @@ def _opsiyonel(deger: Any, ad: str) -> tuple[float, int]:
 
 
 def ozellik_vektoru(record: Mapping[str, Any]) -> list[float]:
-    """Maç kaydından sabit sıralı özellik vektörü üretir."""
-    ham = record.get("features")
-    if not isinstance(ham, Mapping):
+    """Maç kaydından sabit sıralı özellik vektörü üretir.
+
+    ``features`` içinde xG alanları yoksa ve kayıtta ``shots`` / ``sutlar``
+    şut listesi varsa xG değerleri şut mesafesi ve açısından hesaplanıp
+    kullanılır. Bu değerler maç bazındadır; kayan ortalama çağıranın
+    sorumluluğundadır.
+    """
+    ham_kaynak = record.get("features")
+    if not isinstance(ham_kaynak, Mapping):
         raise VeriYetersiz("Maç kaydında 'features' sözlüğü yok")
+    ham = dict(ham_kaynak)
+    if any(ad not in ham or ham[ad] is None for ad in XG_ALANLARI):
+        shots = record.get("shots", record.get("sutlar"))
+        if shots:
+            try:
+                hesaplanan = xg_ozellikleri(shots)  # type: ignore[arg-type]
+            except XGVeriHatasi as exc:
+                raise VeriYetersiz(f"Şut verisinden xG hesaplanamadı: {exc}") from exc
+            for ad, deger in hesaplanan.items():
+                if ad not in ham or ham[ad] is None:
+                    ham[ad] = deger
     eksik = [ad for ad in ZORUNLU_ALANLAR if ad not in ham or ham[ad] is None]
     if eksik:
         raise VeriYetersiz("Zorunlu özellikler eksik: " + ", ".join(eksik))

@@ -31,6 +31,8 @@ class SapmaAnalizi:
     js_max: float | None = None
     js_ortalama: float | None = None
     kl_max: float | None = None
+    kl_ortalama: float | None = None
+    uc_sonuc_ozeti: dict[str, Any] = field(default_factory=dict)
     sonuc_bazli: dict[str, dict[str, Any]] = field(default_factory=dict)
     ayrilan_motor: str | None = None
     neden: str | None = None
@@ -90,15 +92,33 @@ def sapma_analizi(ortak: OrtakOlasilik) -> SapmaAnalizi:
             "yon": yon,
         }
 
+    # Üç sonucun tamamı tek dağılım vektörü olarak karşılaştırılır; ayrıca
+    # sonuç bazında aralıklar ve en çok ayrışan sonuç raporlanır.
+    kl_ortalama = float(sum(kl_degerleri) / len(kl_degerleri)) if kl_degerleri else None
+    uc_ozet: dict[str, Any] = {
+        "outcomes": list(outcomes),
+        "dagilimlar": {m: {o: float(ortak.dagilimlar[m][o]) for o in outcomes} for m in MOTORLAR},
+        "toplamlar": {m: float(sum(ortak.dagilimlar[m][o] for o in outcomes)) for m in MOTORLAR},
+        "araliklar": {o: float(sonuc_bazli[o]["aralik"]) for o in outcomes},
+        "en_cok_ayrisma": (
+            max(outcomes, key=lambda o: (sonuc_bazli[o]["aralik"], -outcomes.index(o)))
+            if outcomes else None
+        ),
+        "kl_ortalama": kl_ortalama,
+        "js_max": float(max(js_degerleri)) if js_degerleri else None,
+    }
+
     return SapmaAnalizi(
         mevcut=True,
         match_id=ortak.match_id,
         market=ortak.market,
         outcomes=outcomes,
         ikili=ikili,
-        js_max=float(max(js_degerleri)) if js_degerleri else None,
+        js_max=uc_ozet["js_max"],
         js_ortalama=float(sum(js_degerleri) / len(js_degerleri)) if js_degerleri else None,
         kl_max=float(max(kl_degerleri)) if kl_degerleri else None,
+        kl_ortalama=kl_ortalama,
+        uc_sonuc_ozeti=uc_ozet,
         sonuc_bazli=sonuc_bazli,
         ayrilan_motor=ayrilan,
     )
