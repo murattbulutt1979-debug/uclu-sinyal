@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Oran888 Üçlü Sinyal Karar Ekranı</title>
+<style>
+:root{--bg:#f4f6f8;--kart:#ffffff;--metin:#14202b;--soluk:#5a6b7b;--cizgi:#d9e1e8;--baslik:#0f3057;--onay:#0b6b3a;--aday:#8a5a00;--yok:#475569;--catisma:#9b1c1c;--veri:#6b21a8;--oran:#9a3412;--kalibrasyon:#7c2d12;}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--metin);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;padding:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));}
+h1{font-size:1.35rem;line-height:1.25;margin:0 0 8px;color:var(--baslik);overflow-wrap:anywhere}
+p{margin:0 0 10px}
+.uyari{background:#fff3cd;border:2px solid #b7791f;color:#5c3d00;padding:12px 14px;border-radius:10px;font-weight:700;margin:12px 0;overflow-wrap:anywhere}
+.bilgi{background:#e8f1fb;border:1px solid #9fc3ea;padding:10px 12px;border-radius:10px;color:#173a5e;margin:12px 0;overflow-wrap:anywhere}
+.sarmal{overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:1180px;font-size:.86rem}
+caption{text-align:left;padding:12px 14px;color:var(--soluk);font-size:.85rem}
+th,td{padding:10px 9px;border-bottom:1px solid var(--cizgi);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+thead th{background:#eaf0f5;color:var(--baslik);font-size:.78rem;letter-spacing:.01em;position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+.kucuk{color:var(--soluk);font-size:.78rem;display:block;margin-top:4px}
+.rozet{display:inline-block;padding:4px 8px;border-radius:999px;font-weight:800;font-size:.78rem;line-height:1.25}
+.onay{background:#dcfce7;color:var(--onay)}.aday{background:#fef3c7;color:var(--aday)}.yok{background:#e2e8f0;color:var(--yok)}.catisma{background:#fee2e2;color:var(--catisma)}.veri{background:#f3e8ff;color:var(--veri)}.oran{background:#ffedd5;color:var(--oran)}.kalibrasyon{background:#ffedd5;color:var(--kalibrasyon)}
+.bos{background:var(--kart);border:1px dashed var(--cizgi);border-radius:12px;padding:18px;color:var(--soluk)}
+footer{margin-top:14px;color:var(--soluk);font-size:.78rem;overflow-wrap:anywhere}
+@media (max-width:760px){
+  body{padding-top:12px}
+  .sarmal{overflow-x:visible;background:transparent;border:0;border-radius:0}
+  table{min-width:0;width:100%;display:block}
+  thead{display:none}
+  tbody{display:block}
+  tbody tr{display:block;background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;margin:0 0 12px;padding:4px 0}
+  tbody td{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #edf1f5;padding:9px 12px;font-size:.86rem}
+  tbody td:last-child{border-bottom:0}
+  tbody td::before{content:attr(data-label);flex:0 0 42%;font-weight:700;color:var(--soluk);font-size:.76rem;line-height:1.35}
+  tbody td>*{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<h1>Oran888 Üçlü Sinyal — Nihai Karar Ekranı</h1>
+<p>ÖRNEK / SENTETİK VERİ — GERÇEK TAHMİN DEĞİLDİR. Her satır tek maç ve tek pazar içindir. Bu ekran bahis önerisi değildir.</p>
+<div class="uyari">ÖRNEK / SENTETİK VERİ — GERÇEK TAHMİN DEĞİLDİR. Bu ekrandaki oranlar, olasılıklar ve kalibrasyon değerleri yalnızca yazılımı göstermek için üretilmiştir. Gerçek maç öncesi karar değildir ve bahis önerisi değildir.</div>
+<div class="bilgi">Gösterilen kararlar: 1. Pozitif EV tek başına yeterli değildir; doğrulanmış oran, yeterli kalibrasyon ve risk limitleri gerekir.</div>
+<div class="sarmal"><table>
+<caption>15 zorunlu karar alanı — pazar bazında ayrı değerlendirme</caption>
+<thead><tr><th scope="col">Maç adı</th><th scope="col">Başlama zamanı</th><th scope="col">Oran888 tahmini</th><th scope="col">Bet365 olasılığı</th><th scope="col">Polymarket olasılığı</th><th scope="col">Ensemble tahmini</th><th scope="col">KL Divergence</th><th scope="col">Jensen-Shannon Divergence</th><th scope="col">En yüksek beklenen değer</th><th scope="col">Tahmini avantaj</th><th scope="col">Kalibrasyon durumu</th><th scope="col">Örneklem sayısı</th><th scope="col">Kelly önerisi</th><th scope="col">Risk seviyesi</th><th scope="col">Nihai karar</th></tr></thead>
+<tbody>
+<tr>
+<td data-label="Maç adı"><div><strong>Sentetik Ev 85 - Sentetik Deplasman 85</strong><span class="kucuk">Maç kimliği: SENTETIK-0085</span><span class="kucuk">Pazar: Maç Sonucu 1X2 (MS_1X2)</span><span class="kucuk"><strong>ÖRNEK / SENTETİK</strong></span></div></td>
+<td data-label="Başlama zamanı"><div>2025-09-10T18:00:00+00:00</div></td>
+<td data-label="Oran888 tahmini"><div>Ev Sahibi (1): 88.2% · Beraberlik (X): 10.3% · Deplasman (2): 1.6%<span class="kucuk">Algoritmalar: xgboost: Ev Sahibi (1): 88.4% · Beraberlik (X): 10.1% · Deplasman (2): 1.5% | random_forest: Ev Sahibi (1): 76.2% · Beraberlik (X): 20.6% · Deplasman (2): 3.2% | lojistik_regresyon: Ev Sahibi (1): 99.8% · Beraberlik (X): 0.2% · Deplasman (2): 0.0%</span></div></td>
+<td data-label="Bet365 olasılığı"><div>Ev Sahibi (1): 81.2% · Beraberlik (X): 16.3% · Deplasman (2): 2.5%</div></td>
+<td data-label="Polymarket olasılığı"><div>Ev Sahibi (1): 86.7% · Beraberlik (X): 11.6% · Deplasman (2): 1.8%</div></td>
+<td data-label="Ensemble tahmini"><div>Ev Sahibi (1): 88.2% · Beraberlik (X): 10.3% · Deplasman (2): 1.6%<span class="kucuk">Ağırlıklı ensemble (XGBoost + Random Forest + Lojistik Regresyon)</span></div></td>
+<td data-label="KL Divergence"><div>model_bet365: D_KL(oran888‖bet365)=0.0179, D_KL(bet365‖oran888)=0.0204<br>model_polymarket: D_KL(oran888‖polymarket)=0.0010, D_KL(polymarket‖oran888)=0.0010<br>bet365_polymarket: D_KL(bet365‖polymarket)=0.0118, D_KL(polymarket‖bet365)=0.0108</div></td>
+<td data-label="Jensen-Shannon Divergence"><div>en yüksek=0.0048<br>model_bet365: 0.0048 · model_polymarket: 0.0003 · bet365_polymarket: 0.0028</div></td>
+<td data-label="En yüksek beklenen değer"><div>+0.0345 birim<span class="kucuk">Seçilen: Ev Sahibi (1) / bet365 · EV=+0.0345 · model p=0.8816</span></div></td>
+<td data-label="Tahmini avantaj"><div>+7.00%</div></td>
+<td data-label="Kalibrasyon durumu"><div>OK</div></td>
+<td data-label="Örneklem sayısı"><div>130</div></td>
+<td data-label="Kelly önerisi"><div>20.00 (1/4 Kelly; LIMIT_UYGULANDI)</div></td>
+<td data-label="Risk seviyesi"><div>ORTA</div></td>
+<td data-label="Nihai karar"><div><span class="rozet onay">DEĞER_DOGRULANDI</span><span class="kucuk">Durum 1</span></div></td>
+</tr>
+</tbody></table></div>
+<footer>Oran888 Üçlü Sinyal modülü. Bu ekran yatırım veya bahis tavsiyesi değildir. Doğrulanmamış veriyle bahis önerisi üretilmez.</footer>
+</body></html>

@@ -1,0 +1,56 @@
+name: uclu_sinyal testleri
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: uclu_sinyal testleri (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: uclu_sinyal/requirements*.txt
+
+      - name: Bağımlılıkları kur
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r uclu_sinyal/requirements-dev.txt
+
+      - name: Testleri çalıştır
+        run: pytest -v uclu_sinyal/tests --junitxml=test-sonuclari.xml
+
+      - name: Test özetini göster
+        if: always()
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          dosya = Path("test-sonuclari.xml")
+          if not dosya.exists():
+              print("## uclu_sinyal testleri\n\nTest sonucu dosyası bulunamadı.\n")
+              raise SystemExit(0)
+
+          kok = ET.parse(dosya).getroot()
+          testler = list(kok.iter("testcase"))
+          hata = sum(1 for t in testler if t.find("failure") is not None)
+          hata += sum(1 for t in testler if t.find("error") is not None)
+          atlanan = sum(1 for t in testler if t.find("skipped") is not None)
+          basarili = len(testler) - hata - atlanan
+          print("## uclu_sinyal testleri\n")
+          print(f"- Toplam: {len(testler)}")
+          print(f"- Başarılı: {basarili}")
+          print(f"- Başarısız: {hata}")
+          print(f"- Atlanan: {atlanan}")
+          PY
